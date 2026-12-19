@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formation of Clouds and Rain — Interactive Simulation</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+  body{margin:0;background:#eef6ff;color:#16324a;padding:16px}
+  main{max-width:860px;margin:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+  h1{font-size:24px;margin:4px 0}.sub{color:#4a6a82;margin:0 0 14px}
+  canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #cfe3f5}
+  .row{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:16px}
+  .row label{flex:0 0 150px;font-weight:600}.row input{flex:1;height:28px}
+  .val{flex:0 0 40px;text-align:right;font-weight:700}
+  #msg{min-height:26px;font-weight:700;color:#0b62b3;font-size:17px}
+  .quiz{margin-top:20px;background:#f4faff;border-radius:12px;padding:14px}
+  button{background:#e3eef8;color:#16324a;border:0;border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;margin:4px}
+  .quizMsg{font-weight:700;min-height:24px}
+  footer{color:#6a8499;font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Formation of Clouds and Rain</h1>
+  <p class="sub">Badal aur barish ko khud control karo. Try karo: badal 30 se kam kar do — barish ruk jayegi!</p>
+  <canvas id="sky" width="800" height="360"></canvas>
+  <div class="row"><label>Suraj ki garmi</label><input id="sun" type="range" min="0" max="100" value="60"><span class="val" id="sunV">60</span></div>
+  <div class="row"><label>Badal ki miqdar</label><input id="cloud" type="range" min="0" max="100" value="70"><span class="val" id="cloudV">70</span></div>
+  <div class="row"><label>Barish</label><input id="rain" type="range" min="0" max="100" value="60"><span class="val" id="rainV">60</span></div>
+  <div id="msg"></div>
+  <section class="quiz">
+    <h2>Quiz</h2>
+    <p><strong>Sawal:</strong> Barish kis process se hoti hai?</p>
+    <button onclick="answer(false)">A) Evaporation</button>
+    <button onclick="answer(true)">B) Precipitation</button>
+    <p class="quizMsg" id="quizMsg"></p>
+    <p><strong>Sawal 2:</strong> Badal banne ke process ko kya kehte hain?</p>
+    <button onclick="answer2(true)">A) Condensation</button>
+    <button onclick="answer2(false)">B) Collection</button>
+    <p class="quizMsg" id="quizMsg2"></p>
+  </section>
+  <footer>Sajid The Educational Helper — Interactive Science Simulation</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const state={sun:60,cloud:70,rain:60};
+['sun','cloud','rain'].forEach(k=>{$(k).addEventListener('input',e=>{state[k]=+e.target.value;$(k+'V').textContent=state[k];syncMsg();});});
+function syncMsg(){
+  $('msg').textContent = state.cloud<30 ? 'Badal nahi, to barish nahi! Pehle badal banao.'
+    : state.sun===0 ? 'Suraj ki garmi 0 hai, evaporation ruk gaya.'
+    : 'Evaporation → Condensation → Cloud Formation → Precipitation → Collection';
+}
+function answer(ok){$('quizMsg').textContent=ok?'Shabash! Sahi jawab: Precipitation.':'Hint: Barish mein pani badal se neeche girta hai.';}
+function answer2(ok){$('quizMsg2').textContent=ok?'Shabash! Sahi jawab: Condensation.':'Hint: Pani ke qatray thande ho kar badal banate hain.';}
+let t=0;
+function draw(){
+  t+=0.03;const c=$('sky').getContext('2d');c.clearRect(0,0,800,360);
+  let g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,'#7ec8f7');g.addColorStop(1,'#dff3ff');
+  c.fillStyle=g;c.fillRect(0,0,800,360);
+  c.fillStyle='#ffd93b';c.beginPath();c.arc(85,68,30+state.sun*0.14,0,7);c.fill();
+  c.fillStyle='#333';c.font='bold 15px sans-serif';c.fillText('Sun',68,122);
+  c.fillStyle='#2e9e5b';c.fillRect(0,300,800,60);
+  c.fillStyle='#3a9ad9';c.beginPath();c.ellipse(400,324,290,30,0,0,7);c.fill();
+  c.fillStyle='#fff';c.fillText('Collection',362,329);
+  if(state.sun>0){
+    c.strokeStyle='rgba(230,120,20,.9)';c.lineWidth=3;
+    for(let i=0;i<Math.round(state.sun/13);i++){
+      let x=210+i*62,y=288-((t*42+i*27)%128);
+      c.beginPath();c.moveTo(x,y+18);c.lineTo(x,y);c.lineTo(x-6,y+8);c.moveTo(x,y);c.lineTo(x+6,y+8);c.stroke();
+    }
+    c.fillStyle='#333';c.fillText('Evaporation',190,282);
+  }
+  let cs=state.cloud/100;
+  if(cs>0.03){
+    c.fillStyle='rgba('+(245-cs*95)+','+(248-cs*90)+','+(250-cs*80)+',.97)';
+    for(let i=0;i<8;i++){c.beginPath();c.ellipse(310+i*42,92+((i%3)*14),40+cs*46,24+cs*26,0,0,7);c.fill();}
+    c.fillStyle='#333';c.fillText('Cloud Formation',420,58);c.fillText('Condensation',300,150);
+  }
+  let actual=state.cloud<30?0:Math.min(state.rain,state.cloud);
+  if(actual>0){
+    c.strokeStyle='rgba(30,90,200,.78)';c.lineWidth=2;
+    for(let i=0;i<actual*1.6;i++){
+      let x=300+((i*53)%360),y=138+((t*220+i*37)%152);
+      c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y+15);c.stroke();
+    }
+    c.fillStyle='#1450a0';c.fillText('Precipitation (Rain)',540,176);
+  }
+  requestAnimationFrame(draw);
+}
+syncMsg();draw();
+</script>
+</body>
+</html>
