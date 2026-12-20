@@ -51,8 +51,8 @@ function syncMsg(){
     : state.sun===0 ? 'Suraj ki garmi 0 hai, evaporation ruk gaya.'
     : 'Evaporation → Condensation → Cloud Formation → Precipitation → Collection';
 }
-function answer(ok){$('quizMsg').textContent=ok?'Shabash! Sahi jawab: Precipitation.':'Hint: Barish mein pani badal se neeche girta hai.';}
-function answer2(ok){$('quizMsg2').textContent=ok?'Shabash! Sahi jawab: Condensation.':'Hint: Pani ke qatray thande ho kar badal banate hain.';}
+function answer(ok){$('quizMsg').textContent=ok?'Shabash! Sahi jawab: Precipitation.':'Ghalat jawab. Hint: Barish mein pani badal se neeche girta hai.';}
+function answer2(ok){$('quizMsg2').textContent=ok?'Shabash! Sahi jawab: Condensation.':'Ghalat jawab. Hint: Pani ke qatray thande ho kar badal banate hain.';}
 let t=0;
 function draw(){
   t+=0.03;const c=$('sky').getContext('2d');c.clearRect(0,0,800,360);
